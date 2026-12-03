@@ -1,0 +1,94 @@
+# Exported to the public student-source repository.
+# Runs only on GitHub-hosted Linux, never on XPUP VPS or learner devices.
+name: Public student L8 isolated runtime QA
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "compose.yaml"
+      - "compose.invoice-rce.yaml"
+      - "fork/**"
+      - "deploy/fixtures/**"
+      - "deploy/fetch-worker/**"
+      - "deploy/catalog-worker/**"
+      - "deploy/rce-worker/**"
+      - "docs/lessons/L08-RCE-fixtures.json"
+      - "student/**"
+      - ".github/workflows/public-l08-invoice-qa.yml"
+  push:
+    branches: [main]
+    paths:
+      - "compose.yaml"
+      - "compose.invoice-rce.yaml"
+      - "fork/**"
+      - "deploy/**"
+      - "student/**"
+      - ".github/workflows/public-l08-invoice-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  l8-runtime:
+    name: gVisor invoice RCE + SSRF
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - name: Checkout the public candidate
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install official gVisor runsc on disposable runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ca-certificates curl gnupg
+          curl -fsSL https://gvisor.dev/archive.key \
+            | sudo gpg --batch --yes --dearmor -o /usr/share/keyrings/gvisor-archive-keyring.gpg
+          echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/gvisor-archive-keyring.gpg] https://storage.googleapis.com/gvisor/releases release main" \
+            | sudo tee /etc/apt/sources.list.d/gvisor.list >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq runsc
+          docker info --format '{{json .Runtimes}}' \
+            | python3 -c 'import json,sys; assert "runsc" in json.load(sys.stdin), "runsc not registered"'
+          echo "PASS: runsc registered"
+
+      - name: Validate container isolation and Compose configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker compose -f compose.yaml -f compose.invoice-rce.yaml config --quiet
+          python3 -m py_compile student/qa/verify-invoice-rce-local.py \
+            deploy/rce-worker/seed.py deploy/rce-worker/bridge.py
+          df -h .
+          echo "PASS: static validation"
+
+      - name: Build and start disposable public student lab
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker compose -f compose.yaml -f compose.invoice-rce.yaml up -d --build
+
+      - name: Verify genuine gVisor RCE and SSRF runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          for n in $(seq 1 90); do
+            if curl --silent --fail --max-time 2 http://127.0.0.1:3000/rest/invoice/preview/status \
+              | python3 -c 'import json,sys; assert json.load(sys.stdin)["enabled"]' 2>/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          python3 student/qa/verify-invoice-rce-local.py
+
+      - name: Inspect failing disposable container states
+        if: failure()
+        run: docker compose -f compose.yaml -f compose.invoice-rce.yaml ps -a
+
+      - name: Remove only ephemeral CI lab
+        if: always()
+        run: docker compose -f compose.yaml -f compose.invoice-rce.yaml down --volumes --remove-orphans
