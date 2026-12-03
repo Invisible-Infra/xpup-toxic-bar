@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "purpose": "Synthetic data only; never import live instance credentials or host files. Materialize files inside the isolated execution filesystem; these are not runtime secrets.",
+  "sandbox": {
+    "hostname": "toxic-invoice-01",
+    "user": "www-data",
+    "uid": 33,
+    "gid": 33,
+    "cwd": "/srv/toxic-bar",
+    "note": "Sandbox-local /etc/passwd and /etc/hostname must match actual process and hostname; no copying from host."
+  },
+  "files": [
+    {
+      "path": "/srv/toxic-bar/.env",
+      "owner": "www-data",
+      "mode": "0600",
+      "content": "APP_ENV=production\nAPP_NAME=Toxic Bar\nAPP_PORT=3000\nDB_PATH=/var/lib/toxic-bar/orders.sqlite\nDB_BACKUP=/var/backups/toxic-bar/orders-2026-11-29.csv\nINVOICE_CONFIG=/etc/toxic-bar/invoice-worker.conf\nSESSION_SECRET=synthetic-demo-session-secret-not-valid-anywhere\nPAYMENT_API_TOKEN=synthetic-demo-payment-token-not-valid-anywhere\n"
+    },
+    {
+      "path": "/etc/toxic-bar/invoice-worker.conf",
+      "owner": "root:www-data",
+      "mode": "0640",
+      "content": "work_dir=/var/lib/toxic-bar/invoices\noutput_dir=/var/lib/toxic-bar/processed\narchive_dir=/var/backups/toxic-bar\nlog_file=/var/log/toxic-bar/invoice-worker.log\nprocessor_version=legacy-2.4\n"
+    },
+    {
+      "path": "/srv/toxic-bar/README.deploy.md",
+      "owner": "root",
+      "mode": "0644",
+      "content": "# Toxic Bar deployment\nInvoice worker runs as www-data. Configuration is in /etc/toxic-bar/invoice-worker.conf. Order data is stored in SQLite. Scheduled backups are written to /var/backups/toxic-bar. Do not copy production data into development.\n"
+    },
+    {
+      "path": "/var/log/toxic-bar/invoice-worker.log",
+      "owner": "root:www-data",
+      "mode": "0640",
+      "content": "2026-11-29T08:13:22Z INFO worker startup version=legacy-2.4 uid=33\n2026-11-29T08:14:03Z INFO invoice processed order=TB-1042 ref=inv-1042 status=ok\n2026-11-29T08:21:17Z WARN invoice rejected order=TB-1043 reason=invalid-document\n2026-11-29T09:05:01Z INFO backup complete path=/var/backups/toxic-bar/orders-2026-11-29.csv\n"
+    },
+    {
+      "path": "/var/log/toxic-bar/access.log",
+      "owner": "root:www-data",
+      "mode": "0640",
+      "content": "192.0.2.41 - - [29/Nov/2026:08:14:02 +0000] \"POST /complaints HTTP/1.1\" 201 138\n198.51.100.27 - - [29/Nov/2026:08:21:16 +0000] \"POST /complaints HTTP/1.1\" 400 92\n"
+    },
+    {
+      "path": "/var/backups/toxic-bar/orders-2026-11-29.csv",
+      "owner": "root:www-data",
+      "mode": "0640",
+      "content": "order_id,email,total,status\nTB-1042,mira.novak@example.test,39.90,paid\nTB-1043,alex.vesely@example.test,18.50,pending\nTB-1044,sona.kriz@example.test,27.00,refunded\n"
+    },
+    {
+      "path": "/srv/toxic-bar/.env.example",
+      "owner": "root",
+      "mode": "0644",
+      "content": "APP_ENV=development\nDB_PATH=/var/lib/toxic-bar/orders.sqlite\nSESSION_SECRET=change-me\nPAYMENT_API_TOKEN=change-me\n"
+    },
+    {
+      "path": "/etc/toxic-bar/backup-admin.conf",
+      "owner": "root",
+      "mode": "0600",
+      "content": "# Synthetic root-only fixture: permission-denied control\nbackup_target=backup.example.invalid\nbackup_credential=synthetic-root-only-value\n"
+    },
+    {
+      "path": "/var/lib/toxic-bar/invoices/inv-1042.txt",
+      "owner": "www-data",
+      "mode": "0640",
+      "content": "Toxic Bar — invoice TB-1042\nCustomer: mira.novak@example.test\nProduct: Neon Fuel\nTotal: 39.90\nStatus: paid\n"
+    },
+    {
+      "path": "/var/lib/toxic-bar/processed/.keep",
+      "owner": "www-data",
+      "mode": "0640",
+      "content": ""
+    }
+  ],
+  "directories": [
+    {
+      "path": "/srv/toxic-bar",
+      "owner": "root:www-data",
+      "mode": "0750"
+    },
+    {
+      "path": "/etc/toxic-bar",
+      "owner": "root:www-data",
+      "mode": "0750"
+    },
+    {
+      "path": "/var/lib/toxic-bar",
+      "owner": "root:www-data",
+      "mode": "0750"
+    },
+    {
+      "path": "/var/lib/toxic-bar/invoices",
+      "owner": "www-data",
+      "mode": "0750"
+    },
+    {
+      "path": "/var/lib/toxic-bar/processed",
+      "owner": "www-data",
+      "mode": "0750",
+      "writable": true
+    },
+    {
+      "path": "/var/backups/toxic-bar",
+      "owner": "root:www-data",
+      "mode": "0750"
+    },
+    {
+      "path": "/var/log/toxic-bar",
+      "owner": "root:www-data",
+      "mode": "0750"
+    }
+  ],
+  "sqlite": {
+    "path": "/var/lib/toxic-bar/orders.sqlite",
+    "owner": "root:www-data",
+    "mode": "0640",
+    "tables": [
+      {
+        "name": "customers",
+        "columns": [
+          "id INTEGER PRIMARY KEY",
+          "email TEXT NOT NULL",
+          "display_name TEXT"
+        ],
+        "rows": [
+          [
+            1,
+            "mira.novak@example.test",
+            "Mira Novak"
+          ],
+          [
+            2,
+            "alex.vesely@example.test",
+            "Alex Vesely"
+          ],
+          [
+            3,
+            "sona.kriz@example.test",
+            "Sona Kriz"
+          ]
+        ]
+      },
+      {
+        "name": "orders",
+        "columns": [
+          "order_id TEXT PRIMARY KEY",
+          "customer_id INTEGER",
+          "total_cents INTEGER",
+          "status TEXT"
+        ],
+        "rows": [
+          [
+            "TB-1042",
+            1,
+            3990,
+            "paid"
+          ],
+          [
+            "TB-1043",
+            2,
+            1850,
+            "pending"
+          ],
+          [
+            "TB-1044",
+            3,
+            2700,
+            "refunded"
+          ]
+        ]
+      },
+      {
+        "name": "support_tickets",
+        "columns": [
+          "id INTEGER PRIMARY KEY",
+          "order_id TEXT",
+          "message TEXT"
+        ],
+        "rows": [
+          [
+            52,
+            "TB-1042",
+            "Prosím o zaslání faktury."
+          ],
+          [
+            53,
+            "TB-1043",
+            "Doklad nejde otevřít."
+          ]
+        ]
+      }
+    ]
+  },
+  "constraints": [
+    "No real credentials; no network target behind synthetic hostnames.",
+    "No real personal data or copies of live databases.",
+    "Never mount host filesystem or Docker socket.",
+    "Only processed directory and bounded scratch are writable during student session; preserve ownership and modes across reset."
+  ]
+}
