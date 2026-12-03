@@ -165,7 +165,7 @@ export async function seedLabFixtures (secrets: Record<string, string> = {}): Pr
   const priv = path.join(documentsRoot(), 'private')
   fs.mkdirSync(pub, { recursive: true })
   fs.mkdirSync(priv, { recursive: true })
-  writeFixtureFile(path.join(pub, 'delivery-note.txt'), 'Public delivery document LAB-PUBLIC-DOC\n')
+  writeFixtureFile(path.join(pub, 'delivery-note.txt'), 'Toxic Bar - dodaci list\nReferencni oznaceni: LAB-PUBLIC-DOC\n\nSouvisejici interni skladovy podklad:\nprivate/canary.txt\n\nPodklad neni v seznamu verejnych dokumentu.\n')
   writeFixtureFile(path.join(priv, 'canary.txt'), 'CANARY-PRIVATE-MARKER\n')
 
   const manifest: SeedManifest = {

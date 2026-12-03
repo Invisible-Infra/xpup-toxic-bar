@@ -245,7 +245,7 @@ Poslední příkaz má vypsat `linux`; ostatní mají skončit bez chyby.
 PowerShell na Windows, Terminal na macOS nebo terminál na Linuxu.
 
 1. Vyber složku, kde chceš mít projekt (např. domovský adresář).
-   Naklonuj **studentskou větev** privátního repozitáře:
+   Naklonuj **veřejný studentský repozitář**:
 
    ```sh
    git clone https://github.com/Invisible-Infra/xpup-toxic-bar.git
@@ -301,7 +301,7 @@ PowerShell na Windows, Terminal na macOS nebo terminál na Linuxu.
 
 ## 6. Používání a ovládání labu
 
-Příkazy spouštěj **z adresáře `xpup-cursor-pack`**.
+Příkazy spouštěj **z adresáře `xpup-toxic-bar`**.
 Po restartu počítače otevři terminál, přejdi zpět do tohoto adresáře
 a podle potřeby spusť `docker compose up -d`.
 Na Windows a macOS musí nejdříve běžet Docker Desktop.
@@ -405,10 +405,8 @@ pouhý stav `Up` za důkaz správného fungování všech funkcí.
 
 ### Git clone vrací Repository not found / Authentication failed
 
-Použij správný GitHub účet se schváleným přístupem do privátního
-repozitáře. Pokud se přihlašuješ přes HTTPS, Git může otevřít
-prohlížeč pro přihlášení. Samotné otevření URL repozitáře
-v prohlížeči bez přihlášení přístup nezajistí.
+Repozitář je veřejný, přihlášení není nutné. Ověř přesnou adresu
+repozitáře a dostupnost GitHubu.
 
 ## 8. Důležité informace a ověřená kompatibilita
 

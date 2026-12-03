@@ -242,6 +242,10 @@
         {{"NAV_COMPLAIN" | translate}}
       </span>
     </a>
+    <a mat-list-item routerLink="/complaint-invoice" (click)="onToggleSidenav();" aria-label="Go to invoice complaint page">
+      <mat-icon>receipt</mat-icon>
+      <span class="menu-text truncate">Reklamace faktury</span>
+    </a>
   }
   @if (false) {
   <a mat-list-item routerLink="/chatbot" (click)="onToggleSidenav();"

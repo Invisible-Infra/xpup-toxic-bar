@@ -15,6 +15,7 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle'
 import { OrderSummaryComponent } from './order-summary.component'
 import { PurchaseBasketComponent } from '../purchase-basket/purchase-basket.component'
 import { RouterTestingModule } from '@angular/router/testing'
+import { Router } from '@angular/router'
 import { BasketService } from '../Services/basket.service'
 import { AddressService } from '../Services/address.service'
 import { of } from 'rxjs/internal/observable/of'
@@ -164,6 +165,29 @@ describe('OrderSummaryComponent', () => {
         expect(component.itemTotal).toBe(100)
         expect(component.promotionalDiscount).toBe(70)
         expect(component.bonus).toBe(1)
+    })
+
+    it('should send a standard order through the original basket checkout service', () => {
+        sessionStorage.setItem('bid', '1')
+        sessionStorage.setItem('paymentId', 'wallet')
+        sessionStorage.setItem('addressId', '2')
+        sessionStorage.setItem('deliveryMethodId', '3')
+        sessionStorage.removeItem('couponDetails')
+        sessionStorage.removeItem('couponDiscount')
+        component.address = { id: 2 }
+        component.paymentMethod = 'wallet'
+        expect(component.standardCheckoutAvailable).toBe(true)
+        basketService.checkout.mockReturnValue(of('standard-order'))
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
+        component.placeStandardOrder()
+        expect(basketService.checkout).toHaveBeenCalledWith(1, '', {
+            paymentId: 'wallet',
+            addressId: '2',
+            deliveryMethodId: '3'
+        })
+        expect(basketService.labCreateOrder).not.toHaveBeenCalled()
+        expect(navigate).toHaveBeenCalledWith(['/order-completion', 'standard-order'])
+        sessionStorage.removeItem('bid')
     })
 
     it('should remove session details from session storage', () => {

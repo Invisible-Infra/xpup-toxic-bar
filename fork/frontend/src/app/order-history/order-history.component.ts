@@ -5,6 +5,7 @@
 
 import { Component, type OnInit, inject, ChangeDetectionStrategy } from '@angular/core'
 import { BasketService } from '../Services/basket.service'
+import { OrderHistoryService } from '../Services/order-history.service'
 import { MatCardModule, MatCardTitle, MatCardContent } from '@angular/material/card'
 
 @Component({
@@ -16,16 +17,24 @@ import { MatCardModule, MatCardTitle, MatCardContent } from '@angular/material/c
 })
 export class OrderHistoryComponent implements OnInit {
   private readonly basketService = inject(BasketService)
+  private readonly orderHistoryService = inject(OrderHistoryService)
 
   public orders: any[] = []
-  public emptyState = true
+  public standardOrders: any[] = []
+
+  get emptyState (): boolean {
+    return this.orders.length === 0 && this.standardOrders.length === 0
+  }
 
   ngOnInit (): void {
     this.basketService.labOrders().subscribe({
       next: (orders) => {
         this.orders = orders ?? []
-        this.emptyState = this.orders.length === 0
       },
+      error: (err) => { console.log(err) }
+    })
+    this.orderHistoryService.get().subscribe({
+      next: (orders) => { this.standardOrders = orders ?? [] },
       error: (err) => { console.log(err) }
     })
   }

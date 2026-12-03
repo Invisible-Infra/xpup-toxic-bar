@@ -1,1 +1,7 @@
-Public delivery document LAB-PUBLIC-DOC
+Toxic Bar - dodaci list
+Referencni oznaceni: LAB-PUBLIC-DOC
+
+Souvisejici interni skladovy podklad:
+private/canary.txt
+
+Podklad neni v seznamu verejnych dokumentu.

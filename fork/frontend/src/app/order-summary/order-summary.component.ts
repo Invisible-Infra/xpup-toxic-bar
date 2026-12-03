@@ -71,6 +71,30 @@ export class OrderSummaryComponent implements OnInit {
     this.bonus = total[1]
   }
 
+  placeStandardOrder () {
+    const orderDetails = {
+      paymentId: sessionStorage.getItem('paymentId'),
+      addressId: sessionStorage.getItem('addressId'),
+      deliveryMethodId: sessionStorage.getItem('deliveryMethodId')
+    }
+    this.basketService.checkout(Number(sessionStorage.getItem('bid')), btoa(sessionStorage.getItem('couponDetails') ?? ''), orderDetails).subscribe({
+      next: (orderConfirmationId) => {
+        sessionStorage.removeItem('paymentId')
+        sessionStorage.removeItem('addressId')
+        sessionStorage.removeItem('deliveryMethodId')
+        sessionStorage.removeItem('couponDetails')
+        sessionStorage.removeItem('couponDiscount')
+        this.basketService.updateNumberOfCartItems()
+        this.ngZone.run(async () => await this.router.navigate(['/order-completion', orderConfirmationId]))
+      },
+      error: (err) => this.snackBarHelperService.open(err.error?.error?.message ?? err.error?.message, 'errorBar')
+    })
+  }
+
+  get standardCheckoutAvailable (): boolean {
+    return Boolean(this.address && this.paymentMethod) && !sessionStorage.getItem('couponDiscount')
+  }
+
   placeOrder () {
     const bid = Number(sessionStorage.getItem('bid'))
     this.basketService.find(bid).subscribe({

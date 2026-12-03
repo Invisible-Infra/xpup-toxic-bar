@@ -16,3 +16,7 @@ docker compose up -d --build
 
 Obsahuje upravený OWASP Juice Shop. Licence upstreamu je v [fork/LICENSE](fork/LICENSE).
 Aplikace je záměrně zranitelná a určena výhradně pro lokální cvičení.
+
+## Rozdíl oproti centrálnímu labu
+
+Tento repozitář je **lokální studentská varianta**. Zdrojový kód aplikace a SSRF fixtures odpovídají výukovému L8 snapshotu z 2. 12. 2026. Izolovaný gVisor invoice-worker pro command injection v tomto lokálním Compose stacku zatím **není zahrnut**; dostupný je na centrálních studentských instancích kurzu. Lokální varianta není úplnou funkční replikou VPS labu.

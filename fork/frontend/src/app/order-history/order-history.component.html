@@ -4,6 +4,8 @@
     @if (emptyState) {
       <div class="emptyState">Žádné objednávky</div>
     } @else {
+      @if (orders.length > 0) {
+      <h3>Objednávky</h3>
       <div class="orders-container">
         @for (order of orders; track order.publicId) {
           <div class="table-container lab-order">
@@ -14,6 +16,19 @@
           </div>
         }
       </div>
+      }
+      @if (standardOrders.length > 0) {
+        <h3>Standardní objednávky</h3>
+        <div class="orders-container">
+          @for (order of standardOrders; track order.orderId) {
+            <div class="table-container standard-order">
+              <div class="standard-order-id">{{ order.orderId }}</div>
+              <div class="standard-order-status">{{ order.delivered ? 'Doručeno' : 'Zpracovává se' }}</div>
+              <div class="standard-order-total">{{ order.totalPrice }}</div>
+            </div>
+          }
+        </div>
+      }
     }
   </mat-card-content>
 </mat-card>
