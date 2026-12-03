@@ -16,3 +16,9 @@ docker compose up -d --build
 
 Obsahuje upravený OWASP Juice Shop. Licence upstreamu je v [fork/LICENSE](fork/LICENSE).
 Aplikace je záměrně zranitelná a určena výhradně pro lokální cvičení.
+
+## Volitelné L8 – sandbox s gVisor
+Na Linux Docker Engine s registrovaným runtime `runsc` lze zapnout izolovaný
+invoice worker pro L8 podle návodu v [STUDENT_GUIDE.md](STUDENT_GUIDE.md).
+Běžný `docker compose up -d --build` jej z bezpečnostních důvodů nespouští.
+Windows/macOS runtime tohoto režimu nebyl ověřen.

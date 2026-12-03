@@ -71,6 +71,11 @@
             <mat-icon>{{"monetization_on" | translate}}</mat-icon>
             <span>{{"PLACE_ORDER_AND_PAY" | translate}}</span>
           </button>
+          @if (standardCheckoutAvailable) {
+            <button mat-stroked-button type="button" id="standard-checkout-button" (click)="placeStandardOrder()">
+              Standardní objednávka
+            </button>
+          }
           <!-- Bonus Points -->
           <div class="bonus-points">{{ "CHECKOUT_FOR_BONUS_POINTS" | translate:{ bonus: bonus } }}</div>
         </div>

@@ -17,6 +17,7 @@ import { LoginComponent } from './login/login.component'
 import { AdministrationComponent } from './administration/administration.component'
 import { ChangePasswordComponent } from './change-password/change-password.component'
 import { LabProfileComponent } from './lab-profile/lab-profile.component'
+import { ComplaintComponent } from './complaint/complaint.component'
 import { LabSupportRequestComponent } from './lab-support/lab-support-request.component'
 import { LabSupportDeskComponent } from './lab-support/lab-support-desk.component'
 import { LabSupportOrdersComponent } from './lab-support/lab-support-orders.component'
@@ -145,6 +146,10 @@ const routes: Routes = [
   {
     path: 'complain',
     component: LabSupportRequestComponent
+  },
+  {
+    path: 'complaint-invoice',
+    component: ComplaintComponent
   },
   {
     path: 'lab-profile',

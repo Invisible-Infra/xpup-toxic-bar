@@ -6,12 +6,13 @@ import type { Sequelize } from 'sequelize'
 import * as security from '../lib/insecurity'
 import * as utils from '../lib/utils'
 import { initLabModels } from './models/labModels'
-import { ensureLabDirs } from './session'
+import { ensureLabDirs, isSupport } from './session'
 import * as recovery from './routes/recovery'
 import * as supportOrders from './routes/supportOrders'
 import * as tickets from './routes/tickets'
 import * as documents from './routes/documents'
 import * as uploads from './routes/uploads'
+import * as invoicePreview from './routes/invoicePreview'
 import * as urlPreview from './routes/urlPreview'
 import * as checkout from './routes/checkout'
 import * as profile from './routes/profile'
@@ -64,6 +65,9 @@ export function mountCtfStripEarly (app: Application) {
 }
 
 export function mountLabRoutes (app: Application) {
+  app.get('/rest/invoice/preview/status', invoicePreview.invoicePreviewStatus)
+  app.post('/rest/invoice/preview/legacy', security.isAuthorized(), invoicePreview.invoicePreviewUpload, utils.asyncHandler(invoicePreview.previewInvoice(false)))
+  app.post('/rest/invoice/preview/strict', security.isAuthorized(), invoicePreview.invoicePreviewUpload, utils.asyncHandler(invoicePreview.previewInvoice(true)))
   mountCtfStrip(app)
 
   // Recovery (email)
@@ -83,6 +87,13 @@ export function mountLabRoutes (app: Application) {
   app.post('/rest/support/tickets', security.isAuthorized(), utils.asyncHandler(tickets.createTicket()))
   app.get('/rest/support/tickets', security.isAuthorized(), utils.asyncHandler(tickets.listOwnTickets()))
   app.get('/rest/support/tickets/:id', security.isAuthorized(), utils.asyncHandler(tickets.readTicket()))
+
+  // Staff attachment workflow: resolve the file through its ticket or invoice.
+  app.get('/rest/support/invoices', security.isAuthorized(), utils.asyncHandler(isSupport()), utils.asyncHandler(uploads.listInvoiceComplaints()))
+  app.get('/rest/support/invoices/:id/attachment', security.isAuthorized(), utils.asyncHandler(isSupport()), utils.asyncHandler(uploads.staffAttachment('invoice', false)))
+  app.get('/rest/support/invoices/:id/attachment/download', security.isAuthorized(), utils.asyncHandler(isSupport()), utils.asyncHandler(uploads.staffAttachment('invoice', true)))
+  app.get('/rest/support/tickets/:id/attachment', security.isAuthorized(), utils.asyncHandler(isSupport()), utils.asyncHandler(uploads.staffAttachment('ticket', false)))
+  app.get('/rest/support/tickets/:id/attachment/download', security.isAuthorized(), utils.asyncHandler(isSupport()), utils.asyncHandler(uploads.staffAttachment('ticket', true)))
 
   // Documents
   app.get('/rest/documents', documents.listPublicDocuments())

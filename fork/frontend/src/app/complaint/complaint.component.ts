@@ -19,6 +19,7 @@ import { MatFormFieldModule, MatLabel, MatHint, MatError } from '@angular/materi
 import { MatCardModule } from '@angular/material/card'
 
 import { MatIconModule } from '@angular/material/icon'
+import { LabInvoicePreviewComponent } from './lab-invoice-preview.component'
 
 library.add(faBomb)
 
@@ -27,7 +28,7 @@ library.add(faBomb)
   selector: 'app-complaint',
   templateUrl: './complaint.component.html',
   styleUrls: ['./complaint.component.scss'],
-  imports: [MatCardModule, TranslateModule, MatFormFieldModule, MatLabel, MatInputModule, FormsModule, ReactiveFormsModule, MatHint, MatError, FileUploadModule, MatButtonModule, MatIconModule]
+  imports: [MatCardModule, TranslateModule, MatFormFieldModule, MatLabel, MatInputModule, FormsModule, ReactiveFormsModule, MatHint, MatError, FileUploadModule, MatButtonModule, MatIconModule, LabInvoicePreviewComponent]
 })
 export class ComplaintComponent implements OnInit {
   private readonly userService = inject(UserService)
@@ -61,7 +62,15 @@ export class ComplaintComponent implements OnInit {
     this.uploader.onAfterAddingFile = () => {
       this.fileUploadError = undefined
     }
-    this.uploader.onSuccessItem = () => {
+    this.uploader.onSuccessItem = (_item, response) => {
+      // The lab persists normal PDF invoices and returns a reference.
+      // Original upload variants can still return an empty response.
+      if (response) {
+        try {
+          const handle = JSON.parse(response)?.data?.handle
+          if (typeof handle === 'string') this.complaint.file = handle
+        } catch { /* Upstream non-JSON response */ }
+      }
       this.saveComplaint()
       this.uploader.clearQueue()
     }

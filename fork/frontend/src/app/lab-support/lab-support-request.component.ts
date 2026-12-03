@@ -20,6 +20,10 @@ import { MatButtonModule } from '@angular/material/button'
         </mat-form-field>
         <input id="support-file" type="file" (change)="onFile($event)">
         <p id="upload-status">{{ uploadStatus }}</p>
+        @if (uploadHandle) {
+          <p id="upload-metadata">{{ uploadName }} ({{ uploadSize }} B)</p>
+          <button mat-stroked-button type="button" id="support-download" (click)="download()">Stáhnout přílohu</button>
+        }
         <mat-form-field>
           <input matInput id="preview-url" placeholder="URL náhledu" [formControl]="previewUrl">
         </mat-form-field>
@@ -37,6 +41,8 @@ export class LabSupportRequestComponent {
   previewUrl = new FormControl('')
   uploadHandle = ''
   uploadStatus = ''
+  uploadName = ''
+  uploadSize = 0
   previewTitle = ''
   result = ''
 
@@ -49,8 +55,27 @@ export class LabSupportRequestComponent {
       next: (response) => {
         this.uploadHandle = response.data.handle
         this.uploadStatus = response.data.previewStatus
+        this.uploadName = response.data.originalName
+        this.uploadSize = response.data.size
       },
       error: (err) => { this.uploadStatus = err.error?.message ?? 'upload failed' }
+    })
+  }
+
+  download () {
+    const name = this.uploadName
+    this.http.get(`${environment.hostServer}/rest/uploads/${encodeURIComponent(this.uploadHandle)}/download`, { responseType: 'blob' }).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = name
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+        setTimeout(() => URL.revokeObjectURL(url), 1000)
+      },
+      error: (err) => { this.uploadStatus = err.error?.message ?? 'download failed' }
     })
   }
 

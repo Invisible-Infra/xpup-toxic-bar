@@ -1,0 +1,63 @@
+# Optional Linux-only L8 invoice RCE lab: never use runc instead of runsc.
+# docker compose -f compose.yaml -f compose.invoice-rce.yaml up -d --build
+services:
+  app:
+    environment:
+      XPUP_INVOICE_PREVIEW: "1"
+    volumes:
+      - type: volume
+        source: invoice_inbox
+        target: /exchange/in
+        volume:
+          nocopy: true
+      - type: volume
+        source: invoice_outbox
+        target: /exchange/out
+        read_only: true
+        volume:
+          nocopy: true
+    depends_on:
+      invoice-worker:
+        condition: service_started
+  invoice-worker:
+    build:
+      context: .
+      dockerfile: student/invoice-worker.Dockerfile
+    image: xpup-student-local-invoice-worker:dev
+    runtime: runsc
+    network_mode: none
+    read_only: true
+    user: "33:33"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 0.25
+    pids_limit: 64
+    hostname: toxic-invoice-01
+    restart: unless-stopped
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+      - /var/lib/toxic-bar/processed:rw,noexec,nosuid,nodev,size=16m,uid=33,gid=33,mode=0750
+    volumes:
+      - type: volume
+        source: invoice_inbox
+        target: /exchange/in
+        read_only: true
+      - type: volume
+        source: invoice_outbox
+        target: /exchange/out
+# Same one-way bounded RAM-backed IPC exchange as central L8 lab.
+volumes:
+  invoice_inbox:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: "size=8m,uid=65532,gid=33,mode=2750,nosuid,nodev,noexec"
+  invoice_outbox:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: "size=8m,uid=33,gid=0,mode=2750,nosuid,nodev,noexec"

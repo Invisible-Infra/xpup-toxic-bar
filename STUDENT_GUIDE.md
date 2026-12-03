@@ -299,6 +299,53 @@ PowerShell na Windows, Terminal na macOS nebo terminál na Linuxu.
 **Nespouštěj** `deploy/scripts/*`, `student/qa/run.sh` ani
 `instructor-role` – to nejsou kroky studentské instalace.
 
+### Volitelná L8: izolované zpracování faktury na vlastním Linuxu
+
+**Běžní účastníci používají centrální instanci**, tento lokální režim
+není nutný pro účast na kurzu. Obsahuje záměrnou command injection.
+Z bezpečnostních důvodů se **neaktivuje** při standardním
+`docker compose up -d --build`.
+
+Lokální L8 worker vyžaduje **Linux Docker Engine s gVisor runtime `runsc`**.
+Bez něj worker nespouštěj; nepřepínej ho na `runc`.
+Na Windows a macOS nebyla tato varianta runtime ověřena.
+Instalace gVisoru a registrace `runsc` se řídí
+[oficiální dokumentací gVisoru](https://gvisor.dev/docs/user_guide/quick_start/docker/).
+
+Na testovacím Linuxu s již nakonfigurovaným gVisorem:
+
+```bash
+docker info --format '{{json .Runtimes}}'
+docker compose -f compose.yaml -f compose.invoice-rce.yaml config --quiet
+docker compose -f compose.yaml -f compose.invoice-rce.yaml up -d --build
+```
+
+První výstup musí obsahovat klíč `runsc`. Pokud chybí,
+nepokračuj spuštěním L8 workeru. Základní lokální lab bez RCE může
+dál běžet s původním `compose.yaml`.
+
+Lektor / operátor může po spuštění provést omezený runtime test
+(potřebuje Python 3 na testovacím hostu, nikoli na studentském počítači):
+
+```bash
+python3 student/qa/verify-invoice-rce-local.py
+```
+
+Pokud je změněný lokální port aplikace, použij `--url http://127.0.0.1:PORT`.
+Test ověřuje autentizaci, skutečný běh příkazů nad syntetickými
+daty, negativní kontrolu a SSRF fixtures. Nemaže data ani nespouští reset.
+
+Zpět do původního lokálního režimu, **bez vymazání studentských volumes**:
+
+```bash
+docker compose -f compose.yaml -f compose.invoice-rce.yaml down
+docker compose up -d
+```
+
+**Omezení ověření:** shodný kód procesoru a syntetická data neprokazují
+identický runtime na libovolném Docker hostu. Lokální `runsc` build
+a reálný HTTP test je nutné dokončit před označením lokálního RCE za ověřený.
+
 ## 6. Používání a ovládání labu
 
 Příkazy spouštěj **z adresáře `xpup-cursor-pack`**.
